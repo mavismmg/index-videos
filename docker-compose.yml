@@ -1,0 +1,35 @@
+services:
+  app:
+    build: .
+    container_name: streaming-app
+    command: go run cmd/api/main.go
+    volumes:
+      - .:/api
+    working_dir: /api
+    depends_on:
+      - db
+      - redis
+    environment:
+      - DATABASE_URL=postgres://postgres:postgres@db:5432/streaming?sslmode=disable
+      - REDIS_ADDR=redis:6379
+
+  db:
+    image: postgres:15
+    container_name: streaming-db
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: streaming
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  redis:
+    image: redis:7
+    container_name: streaming-redis
+    ports:
+      - "6379:6379"
+
+volumes:
+  pgdata:
